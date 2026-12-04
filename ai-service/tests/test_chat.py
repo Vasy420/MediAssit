@@ -1,5 +1,13 @@
 """Mirrors backend tests/ai.test.ts to guarantee chat-contract parity."""
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def scripted_tree(monkeypatch):
+    """These tests cover the offline button tree, not the live Groq chat."""
+    monkeypatch.setattr('app.routes.ai.llm.is_configured', lambda: False)
+
 
 def test_unknown_text_asks_category_first(client):
     res = client.post('/ai/chat', json={

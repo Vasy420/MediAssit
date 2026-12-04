@@ -38,16 +38,39 @@ async function post(path: string, body: unknown): Promise<unknown> {
   }
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// A sleeping host often returns 502 in about a second, then needs half a
+// minute before /health stays up. A short check reports that as offline.
+// A wake-sized budget keeps asking instead of treating the first 502 as final.
 export async function aiServiceHealthy(timeoutMs = 1500): Promise<boolean> {
-  try {
+  const deadline = Date.now() + Math.max(1, timeoutMs);
+  const retry = timeoutMs > 2000;
+  while (Date.now() < deadline) {
+    const remaining = deadline - Date.now();
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const res = await fetch(env.aiServiceUrl + '/health', { signal: controller.signal });
-    clearTimeout(timer);
-    return res.ok;
-  } catch {
-    return false;
+    const timer = setTimeout(() => controller.abort(), remaining);
+    let up = false;
+    try {
+      const res = await fetch(env.aiServiceUrl + '/health', {
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      up = res.ok;
+    } catch {
+      up = false;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (up) return true;
+    if (!retry) return false;
+    const pause = Math.min(1000, deadline - Date.now());
+    if (pause <= 0) return false;
+    await sleep(pause);
   }
+  return false;
 }
 
 function normalizeTurn(data: unknown): ChatTurn {

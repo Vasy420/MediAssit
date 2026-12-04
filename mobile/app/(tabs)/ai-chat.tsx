@@ -147,6 +147,12 @@ export default function AIChatScreen() {
   }, [input, loading, answers, simple, addMessage, handleTurn]);
 
   const handleOptionSelect = useCallback(async (option: { id: string; key: string; text: string }, rephrased = false) => {
+    // Online replies are sent as the patient's next line, so the chat
+    // continues from the words they picked instead of a fixed button id.
+    if (option.key.startsWith('reply.')) {
+      await handleSend(option.text);
+      return;
+    }
     const isCategory = option.key.startsWith('category.');
     const categoryAnswer = isCategory ? option.id : undefined;
     addMessage({ id: uid('answer'), type: 'answer', content: option.text });
@@ -174,7 +180,7 @@ export default function AIChatScreen() {
     } finally {
       setLoading(false);
     }
-  }, [answers, loading, simple, addMessage, handleTurn]);
+  }, [answers, loading, simple, addMessage, handleTurn, handleSend]);
 
   const bookFromChat = useCallback((triage: TriageResult['triage']) => {
     const level = triage.urgency.level;

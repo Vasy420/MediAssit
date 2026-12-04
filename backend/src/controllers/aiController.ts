@@ -10,14 +10,17 @@ import {
   setAnswer,
 } from '../services/conversationService.js';
 
-export async function handleHealth(req: Request, res: Response) {
-  const aiOnline = await aiServiceHealthy();
+function sendAiStatus(res: Response, aiOnline: boolean) {
+  res.set('Cache-Control', 'no-store');
   res.json({ success: true, data: { status: 'ok', ai_service: aiOnline ? 'online' : 'offline' } });
 }
 
+export async function handleHealth(req: Request, res: Response) {
+  sendAiStatus(res, await aiServiceHealthy());
+}
+
 export async function handleWake(req: Request, res: Response) {
-  const aiOnline = await aiServiceHealthy(45000);
-  res.json({ success: true, data: { status: 'ok', ai_service: aiOnline ? 'online' : 'offline' } });
+  sendAiStatus(res, await aiServiceHealthy(75000));
 }
 
 export async function handleChat(req: Request, res: Response) {
