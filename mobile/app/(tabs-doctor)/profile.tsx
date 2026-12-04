@@ -5,6 +5,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { api } from '../../src/api/client';
 import { useSettings } from '../../src/contexts/SettingsContext';
 import { Button } from '../../src/ui/Button';
+import { DownloadAppButton } from '../../src/ui/DownloadApp';
 import { Card } from '../../src/ui/Card';
 import { FadeSlide, ScaleIn } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
@@ -115,6 +116,7 @@ export default function DoctorProfileScreen() {
 
       <FadeSlide delay={240} style={styles.section}>
         <Button title="Settings" icon="settings-outline" variant="secondary" style={styles.settingsBtn} onPress={() => router.push('/settings')} />
+        <DownloadAppButton style={styles.settingsBtn} />
         <Button title="Log out" icon="log-out-outline" variant="danger" style={styles.logoutBtn} onPress={handleLogout} />
       </FadeSlide>
       </ScrollView>

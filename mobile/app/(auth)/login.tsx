@@ -5,6 +5,7 @@ import { useAuth } from '../../src/contexts/AuthContext';
 import { api } from '../../src/api/client';
 import type { User } from '../../src/types';
 import { Button } from '../../src/ui/Button';
+import { DownloadAppButton } from '../../src/ui/DownloadApp';
 import { FadeSlide, ScaleIn } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { TextField } from '../../src/ui/TextField';
@@ -181,6 +182,7 @@ export default function LoginScreen() {
       <Link href={{ pathname: '/(auth)/register', params: { role: flip?.to ?? role } }} style={[styles.link, { color: theme.primary }]}>
         Don't have an account? Register
       </Link>
+      <DownloadAppButton themeOverride={theme} style={styles.download} />
       </FadeSlide>
       </ScrollView>
       </Animated.View>
@@ -217,6 +219,7 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.body, marginTop: spacing.xs, textAlign: 'center' },
   button: { marginTop: spacing.md, width: '100%' },
   link: { textAlign: 'center', marginTop: spacing.xl, fontSize: 14, fontWeight: '600' },
+  download: { marginTop: spacing.lg, width: '100%' },
   accountLabel: { ...typography.label, marginTop: spacing.lg, marginBottom: spacing.sm },
   roleRow: { flexDirection: 'row', gap: spacing.sm, position: 'relative' },
   rolePill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radii.md },

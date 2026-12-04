@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useSettings } from '../../src/contexts/SettingsContext';
 import { Button } from '../../src/ui/Button';
+import { DownloadAppButton } from '../../src/ui/DownloadApp';
 import { Card } from '../../src/ui/Card';
 import { FadeSlide, ScaleIn } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
@@ -42,6 +43,7 @@ export default function ProfileScreen() {
         <Button title="Family & guardians" icon="people-outline" variant="secondary" style={styles.familyBtn} onPress={() => router.push('/family')} />
         <Button title="My prescriptions" icon="medkit-outline" variant="secondary" style={styles.familyBtn} onPress={() => router.push('/prescriptions')} />
         <Button title="Settings" icon="settings-outline" variant="secondary" style={styles.familyBtn} onPress={() => router.push('/settings')} />
+        <DownloadAppButton style={styles.familyBtn} />
         <Button title="Log out" icon="log-out-outline" variant="danger" style={styles.logoutBtn} onPress={handleLogout} />
       </FadeSlide>
     </ScrollView>
