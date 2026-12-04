@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.medassist.plus.twa",
+      "sha256_cert_fingerprints": [
+        "57:64:AC:0A:BC:13:FD:13:5E:AF:10:22:70:23:66:55:77:DC:FC:F7:93:EA:78:58:8D:FB:87:BB:DB:13:72:BC"
+      ]
+    }
+  }
+]
