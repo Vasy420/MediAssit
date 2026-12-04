@@ -8,7 +8,7 @@ import { Card } from '../../src/ui/Card';
 import { FadeSlide, ScaleIn } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { StatusBadge } from '../../src/ui/StatusBadge';
-import { colors, layout, radii, spacing, typography } from '../../src/ui/theme';
+import { layout, radii, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 interface DoctorDetails {
   doctor_id: string;
@@ -35,6 +35,7 @@ function nextBookableDate() {
 export default function DoctorDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { testMode, theme } = useSettings();
+  const styles = makeStyles(theme);
   const [doctor, setDoctor] = useState<DoctorDetails | null>(null);
   const [slots, setSlots] = useState<string[]>([]);
   const [availabilityDate, setAvailabilityDate] = useState(nextBookableDate());
@@ -125,6 +126,7 @@ export default function DoctorDetailScreen() {
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   const { theme } = useSettings();
+  const styles = makeStyles(theme);
   return (
     <View style={styles.infoRow}>
       <Text style={[styles.label, { color: theme.inkMuted }]}>{label}</Text>
@@ -133,7 +135,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40, gap: spacing.md },
   hero: { alignItems: 'center', padding: spacing.xxl, gap: spacing.xs },
   avatar: { width: 76, height: 76, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
@@ -143,9 +146,10 @@ const styles = StyleSheet.create({
   muted: { ...typography.body },
   infoCard: { gap: spacing.sm },
   sectionTitle: { ...typography.heading, marginBottom: spacing.sm },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: theme.border },
   label: { ...typography.caption, flex: 1 },
   value: { ...typography.body, flex: 1, textAlign: 'right' },
   slotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   error: { ...typography.body, textAlign: 'center', marginTop: 80 },
 });
+}

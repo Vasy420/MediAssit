@@ -11,7 +11,8 @@ import { FadeSlide } from '../../../src/ui/motion';
 import { Screen } from '../../../src/ui/Screen';
 import { StatusBadge } from '../../../src/ui/StatusBadge';
 import { TextField } from '../../../src/ui/TextField';
-import { colors, layout, spacing, typography } from '../../../src/ui/theme';
+import { useSettings } from '../../../src/contexts/SettingsContext';
+import { layout, spacing, typography, type ThemeColors } from '../../../src/ui/theme';
 
 interface ConsultationData {
   appointment: { appointment_id: string; date: string; time: string; reason?: string; ai_summary?: string; status: string; urgency?: string };
@@ -61,6 +62,8 @@ const FAKE_ASSIST: DiagnosisAssist = {
 };
 
 export default function ConsultationScreen() {
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const { appointmentId } = useLocalSearchParams<{ appointmentId: string }>();
   const isFake = appointmentId.startsWith('FAKE-');
   const [data, setData] = useState<ConsultationData | null>(null);
@@ -140,7 +143,7 @@ export default function ConsultationScreen() {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
   if (!data) return <Screen><Text style={styles.empty}>Consultation not found.</Text></Screen>;
 
   const urgency = data.urgency || data.preconsult_summary?.urgency || data.appointment.urgency || '';
@@ -258,21 +261,23 @@ export default function ConsultationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40, gap: spacing.md },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
-  title: { ...typography.title, color: colors.ink, flex: 1 },
-  meta: { ...typography.caption, color: colors.inkMuted },
-  section: { ...typography.heading, color: colors.ink, marginBottom: spacing.sm },
-  subhead: { ...typography.label, color: colors.ink, marginTop: spacing.sm, marginBottom: spacing.xs },
-  field: { ...typography.body, color: colors.inkMuted, marginBottom: spacing.xs },
-  body: { ...typography.body, color: colors.ink, marginBottom: spacing.sm },
-  muted: { ...typography.body, color: colors.inkSubtle, marginBottom: spacing.sm },
-  empty: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: spacing.xl },
-  note: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, marginTop: spacing.sm },
-  noteDate: { ...typography.caption, color: colors.inkSubtle },
+  title: { ...typography.title, color: theme.ink, flex: 1 },
+  meta: { ...typography.caption, color: theme.inkMuted },
+  section: { ...typography.heading, color: theme.ink, marginBottom: spacing.sm },
+  subhead: { ...typography.label, color: theme.ink, marginTop: spacing.sm, marginBottom: spacing.xs },
+  field: { ...typography.body, color: theme.inkMuted, marginBottom: spacing.xs },
+  body: { ...typography.body, color: theme.ink, marginBottom: spacing.sm },
+  muted: { ...typography.body, color: theme.inkSubtle, marginBottom: spacing.sm },
+  empty: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: spacing.xl },
+  note: { borderTopWidth: 1, borderTopColor: theme.border, paddingTop: spacing.sm, marginTop: spacing.sm },
+  noteDate: { ...typography.caption, color: theme.inkSubtle },
   assistBtn: { marginBottom: spacing.md },
   assistBlock: { gap: spacing.xs },
-  flag: { ...typography.body, color: colors.danger, marginBottom: spacing.xs },
-  disclaimer: { ...typography.caption, color: colors.inkSubtle, marginTop: spacing.sm },
+  flag: { ...typography.body, color: theme.danger, marginBottom: spacing.xs },
+  disclaimer: { ...typography.caption, color: theme.inkSubtle, marginTop: spacing.sm },
 });
+}

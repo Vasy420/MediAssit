@@ -6,17 +6,22 @@ import { api } from '../src/api/client';
 import type { TimelineEntry } from '../src/types';
 import { Card } from '../src/ui/Card';
 import { Screen } from '../src/ui/Screen';
-import { colors, layout, radii, spacing, typography } from '../src/ui/theme';
+import { useSettings } from '../src/contexts/SettingsContext';
+import { type ThemeColors, layout, radii, spacing, typography } from '../src/ui/theme';
 
-const TYPE_META: Record<TimelineEntry['type'], { icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }> = {
-  appointment: { icon: 'calendar', color: colors.primary, bg: colors.primarySoft },
-  report: { icon: 'document-text', color: colors.accent, bg: colors.accentSoft },
-  prescription: { icon: 'medkit', color: colors.success, bg: colors.successSoft },
-  preconsult: { icon: 'clipboard', color: colors.warning, bg: colors.warningSoft },
-  triage: { icon: 'chatbubbles', color: '#7C5CA8', bg: '#F0EAF8' },
-};
+function typeMeta(theme: ThemeColors): Record<TimelineEntry['type'], { icon: keyof typeof Ionicons.glyphMap; color: string; bg: string }> {
+  return {
+    appointment: { icon: 'calendar', color: theme.primary, bg: theme.primarySoft },
+    report: { icon: 'document-text', color: theme.accent, bg: theme.accentSoft },
+    prescription: { icon: 'medkit', color: theme.success, bg: theme.successSoft },
+    preconsult: { icon: 'clipboard', color: theme.warning, bg: theme.warningSoft },
+    triage: { icon: 'chatbubbles', color: theme.accent, bg: theme.accentSoft },
+  };
+}
 
 export default function TimelineScreen() {
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const router = useRouter();
   const { patientId } = useLocalSearchParams<{ patientId?: string }>();
   const [entries, setEntries] = useState<TimelineEntry[]>([]);
@@ -36,7 +41,7 @@ export default function TimelineScreen() {
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
 
   return (
     <Screen padded={false}>
@@ -47,7 +52,7 @@ export default function TimelineScreen() {
         ListHeaderComponent={<Text style={styles.title}>{patientId ? 'Health Timeline' : 'My Health Timeline'}</Text>}
         ListEmptyComponent={<Text style={styles.empty}>No health records yet. Book an appointment to get started.</Text>}
         renderItem={({ item }) => {
-          const meta = TYPE_META[item.type] ?? TYPE_META.triage;
+          const meta = typeMeta(theme)[item.type] ?? typeMeta(theme).triage;
           return (
             <Pressable
               onPress={() => (item.link ? router.push(item.link as never) : undefined)}
@@ -75,17 +80,19 @@ export default function TimelineScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   list: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink, marginBottom: spacing.lg },
-  empty: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: 60 },
+  title: { ...typography.title, color: theme.ink, marginBottom: spacing.lg },
+  empty: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: 60 },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
   iconWrap: { width: 40, height: 40, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1 },
-  entryTitle: { ...typography.heading, color: colors.ink },
-  entrySub: { ...typography.caption, color: colors.inkMuted, marginTop: 2 },
-  entryDoctor: { ...typography.caption, color: colors.primaryDark, marginTop: 1 },
+  entryTitle: { ...typography.heading, color: theme.ink },
+  entrySub: { ...typography.caption, color: theme.inkMuted, marginTop: 2 },
+  entryDoctor: { ...typography.caption, color: theme.primaryDark, marginTop: 1 },
   right: { alignItems: 'flex-end', gap: spacing.xs },
-  date: { ...typography.caption, color: colors.inkSubtle },
+  date: { ...typography.caption, color: theme.inkSubtle },
   status: { ...typography.caption, fontWeight: '700', textTransform: 'capitalize' },
 });
+}

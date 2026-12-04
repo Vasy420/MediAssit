@@ -9,7 +9,7 @@ import { DownloadAppButton } from '../../src/ui/DownloadApp';
 import { Card } from '../../src/ui/Card';
 import { FadeSlide, ScaleIn } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
-import { colors, layout, radii, spacing, typography } from '../../src/ui/theme';
+import { layout, radii, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 interface DoctorProfile {
   specialization?: string;
@@ -26,6 +26,7 @@ interface DoctorProfile {
 export default function DoctorProfileScreen() {
   const { user, logout } = useAuth();
   const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const router = useRouter();
   const [doctor, setDoctor] = useState<DoctorProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -126,6 +127,7 @@ export default function DoctorProfileScreen() {
 
 function InfoRow({ label, value }: { label: string; value?: string }) {
   const { theme } = useSettings();
+  const styles = makeStyles(theme);
   return (
     <View style={styles.infoRow}>
       <Text style={[styles.infoLabel, { color: theme.inkMuted }]}>{label}</Text>
@@ -136,6 +138,7 @@ function InfoRow({ label, value }: { label: string; value?: string }) {
 
 function ScheduleDisplay({ availability }: { availability: { day: string; slots?: string[] }[] }) {
   const { theme } = useSettings();
+  const styles = makeStyles(theme);
   return (
     <View style={styles.scheduleGrid}>
       {availability.filter((row) => row.slots && row.slots.length > 0).map((row) => (
@@ -150,18 +153,19 @@ function ScheduleDisplay({ availability }: { availability: { day: string; slots?
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   container: { alignItems: 'center', paddingHorizontal: layout.horizontalPadding, paddingTop: spacing.xxxl },
   content: { width: '100%', alignItems: 'center', paddingBottom: spacing.xxl },
-  avatar: { width: 84, height: 84, borderRadius: radii.pill, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
-  avatarText: { fontSize: 32, fontWeight: '800', color: colors.white },
+  avatar: { width: 84, height: 84, borderRadius: radii.pill, backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg },
+  avatarText: { fontSize: 32, fontWeight: '800', color: theme.onPrimary },
   name: { ...typography.title },
   role: { ...typography.body, marginTop: spacing.xs },
   email: { ...typography.caption, marginTop: spacing.xs },
   profileLoader: { marginTop: spacing.xxl },
   profileCard: { alignSelf: 'stretch', marginTop: spacing.xxl, gap: spacing.xs },
   sectionTitle: { ...typography.heading, marginBottom: spacing.sm },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: theme.border },
   infoLabel: { ...typography.caption, flex: 1 },
   infoValue: { ...typography.body, flex: 1, textAlign: 'right' },
   statusRow: { flexDirection: 'row', marginTop: spacing.sm, borderWidth: 1, borderRadius: radii.md, overflow: 'hidden', minHeight: 48 },
@@ -178,3 +182,4 @@ const styles = StyleSheet.create({
   settingsBtn: { width: '100%' },
   logoutBtn: { width: '100%', marginTop: spacing.md },
 });
+}

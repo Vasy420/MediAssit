@@ -7,11 +7,14 @@ import type { FamilyMember } from '../src/types';
 import { Button } from '../src/ui/Button';
 import { Card } from '../src/ui/Card';
 import { Screen } from '../src/ui/Screen';
-import { colors, layout, radii, spacing, typography } from '../src/ui/theme';
+import { useSettings } from '../src/contexts/SettingsContext';
+import { layout, radii, spacing, typography, type ThemeColors } from '../src/ui/theme';
 
 const RELATIONS = ['parent', 'child', 'spouse', 'sibling', 'other'] as const;
 
 export default function FamilyScreen() {
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const router = useRouter();
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,7 +68,7 @@ export default function FamilyScreen() {
     ]);
   };
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
 
   return (
     <Screen padded={false}>
@@ -81,7 +84,7 @@ export default function FamilyScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Their account email"
-                placeholderTextColor={colors.inkSubtle}
+                placeholderTextColor={theme.inkSubtle}
                 value={email}
                 onChangeText={setEmail}
                 autoCapitalize="none"
@@ -111,7 +114,7 @@ export default function FamilyScreen() {
         ListEmptyComponent={<Text style={styles.empty}>No family members linked yet.</Text>}
         renderItem={({ item }) => (
           <Card style={styles.memberCard}>
-            <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
+            <View style={[styles.avatar, { backgroundColor: theme.primarySoft }]}>
               <Text style={styles.avatarText}>{item.user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)}</Text>
             </View>
             <View style={styles.memberCopy}>
@@ -124,12 +127,12 @@ export default function FamilyScreen() {
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.viewBtn, pressed && styles.pressed]}
               >
-                <Ionicons name="time" size={16} color={colors.primaryDark} />
+                <Ionicons name="time" size={16} color={theme.primaryDark} />
                 <Text style={styles.viewBtnText}>Records</Text>
               </Pressable>
             )}
             <Pressable onPress={() => handleRemove(item)} accessibilityRole="button" style={styles.removeBtn}>
-              <Ionicons name="close" size={16} color={colors.danger} />
+              <Ionicons name="close" size={16} color={theme.danger} />
             </Pressable>
           </Card>
         )}
@@ -138,27 +141,29 @@ export default function FamilyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   list: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink, marginBottom: spacing.lg },
+  title: { ...typography.title, color: theme.ink, marginBottom: spacing.lg },
   addCard: { marginBottom: spacing.xl },
-  sectionTitle: { ...typography.heading, color: colors.ink, marginBottom: spacing.md },
-  input: { backgroundColor: colors.surfaceMuted, borderRadius: radii.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, color: colors.ink },
+  sectionTitle: { ...typography.heading, color: theme.ink, marginBottom: spacing.md },
+  input: { backgroundColor: theme.surfaceMuted, borderRadius: radii.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, color: theme.ink },
   relationRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md },
-  relationChip: { borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface },
-  relationChipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
-  relationText: { ...typography.label, color: colors.inkMuted },
-  relationTextActive: { color: colors.primaryDark },
+  relationChip: { borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: 1, borderColor: theme.borderStrong, backgroundColor: theme.surface },
+  relationChipActive: { backgroundColor: theme.primarySoft, borderColor: theme.primary },
+  relationText: { ...typography.label, color: theme.inkMuted },
+  relationTextActive: { color: theme.primaryDark },
   addBtn: { marginTop: spacing.lg },
-  empty: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: 60 },
+  empty: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: 60 },
   memberCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
   avatar: { width: 44, height: 44, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { ...typography.label, color: colors.primaryDark },
+  avatarText: { ...typography.label, color: theme.primaryDark },
   memberCopy: { flex: 1 },
-  memberName: { ...typography.heading, color: colors.ink },
-  memberMeta: { ...typography.caption, color: colors.inkMuted, marginTop: 2, textTransform: 'capitalize' },
-  viewBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.primarySoft, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  viewBtnText: { ...typography.label, fontSize: 12, color: colors.primaryDark },
+  memberName: { ...typography.heading, color: theme.ink },
+  memberMeta: { ...typography.caption, color: theme.inkMuted, marginTop: 2, textTransform: 'capitalize' },
+  viewBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: theme.primarySoft, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  viewBtnText: { ...typography.label, fontSize: 12, color: theme.primaryDark },
   removeBtn: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8 },
 });
+}

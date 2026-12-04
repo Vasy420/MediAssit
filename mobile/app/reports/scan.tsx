@@ -8,13 +8,16 @@ import type { ScannedReport } from '../../src/types';
 import { Button } from '../../src/ui/Button';
 import { Card } from '../../src/ui/Card';
 import { Screen } from '../../src/ui/Screen';
-import { colors, layout, radii, spacing, typography } from '../../src/ui/theme';
+import { useSettings } from '../../src/contexts/SettingsContext';
+import { layout, radii, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 export default function ScanReportScreen() {
   const router = useRouter();
   const [image, setImage] = useState<{ uri: string; base64: string } | null>(null);
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState<ScannedReport | null>(null);
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const [history, setHistory] = useState<ScannedReport[]>([]);
 
   const loadHistory = useCallback(async () => {
@@ -72,7 +75,7 @@ export default function ScanReportScreen() {
             <Image source={{ uri: image.uri }} style={styles.preview} resizeMode="contain" />
           ) : (
             <Pressable onPress={() => void pickImage()} accessibilityRole="button" style={({ pressed }) => [styles.placeholder, pressed && styles.pressed]}>
-              <Ionicons name="document-text" size={40} color={colors.inkSubtle} />
+              <Ionicons name="document-text" size={40} color={theme.inkSubtle} />
               <Text style={styles.placeholderText}>Pick a photo of your report</Text>
             </Pressable>
           )}
@@ -105,13 +108,13 @@ export default function ScanReportScreen() {
               <Pressable key={scan.scan_id} onPress={() => router.push(`/reports/scan/${scan.scan_id}`)}>
                 <Card style={styles.historyCard}>
                   <View style={styles.historyIcon}>
-                    <Ionicons name="scan" size={16} color={colors.accent} />
+                    <Ionicons name="scan" size={16} color={theme.accent} />
                   </View>
                   <View style={styles.historyCopy}>
                     <Text style={styles.historyTitle}>{scan.raw_text.slice(0, 60)}...</Text>
                     <Text style={styles.historyMeta}>{scan.scan_id} · {new Date(scan.created_at).toLocaleDateString()}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color={colors.inkSubtle} />
+                  <Ionicons name="chevron-forward" size={18} color={theme.inkSubtle} />
                 </Card>
               </Pressable>
             ))}
@@ -122,25 +125,27 @@ export default function ScanReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink },
-  subtitle: { ...typography.body, color: colors.inkMuted, marginTop: spacing.xs, marginBottom: spacing.lg },
+  title: { ...typography.title, color: theme.ink },
+  subtitle: { ...typography.body, color: theme.inkMuted, marginTop: spacing.xs, marginBottom: spacing.lg },
   card: { marginBottom: spacing.md },
-  resultCard: { backgroundColor: colors.accentSoft },
-  placeholder: { height: 180, borderRadius: radii.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', gap: spacing.md, backgroundColor: colors.surfaceMuted },
-  placeholderText: { ...typography.label, color: colors.inkSubtle },
-  preview: { height: 220, borderRadius: radii.md, backgroundColor: colors.surfaceMuted, width: '100%' },
+  resultCard: { backgroundColor: theme.accentSoft },
+  placeholder: { height: 180, borderRadius: radii.md, borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.borderStrong, alignItems: 'center', justifyContent: 'center', gap: spacing.md, backgroundColor: theme.surfaceMuted },
+  placeholderText: { ...typography.label, color: theme.inkSubtle },
+  preview: { height: 220, borderRadius: radii.md, backgroundColor: theme.surfaceMuted, width: '100%' },
   previewActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   previewBtn: { flex: 1 },
-  sectionTitle: { ...typography.heading, color: colors.ink, marginTop: spacing.md, marginBottom: spacing.sm },
-  summaryText: { ...typography.body, color: colors.ink, marginBottom: spacing.md },
-  rawText: { ...typography.caption, color: colors.inkMuted, lineHeight: 18 },
-  meta: { ...typography.caption, color: colors.inkSubtle, marginTop: spacing.md, textAlign: 'center' },
+  sectionTitle: { ...typography.heading, color: theme.ink, marginTop: spacing.md, marginBottom: spacing.sm },
+  summaryText: { ...typography.body, color: theme.ink, marginBottom: spacing.md },
+  rawText: { ...typography.caption, color: theme.inkMuted, lineHeight: 18 },
+  meta: { ...typography.caption, color: theme.inkSubtle, marginTop: spacing.md, textAlign: 'center' },
   historyCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
-  historyIcon: { width: 36, height: 36, borderRadius: radii.sm, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  historyIcon: { width: 36, height: 36, borderRadius: radii.sm, backgroundColor: theme.accentSoft, alignItems: 'center', justifyContent: 'center' },
   historyCopy: { flex: 1 },
-  historyTitle: { ...typography.label, color: colors.ink },
-  historyMeta: { ...typography.caption, color: colors.inkMuted, marginTop: 1 },
+  historyTitle: { ...typography.label, color: theme.ink },
+  historyMeta: { ...typography.caption, color: theme.inkMuted, marginTop: 1 },
   pressed: { opacity: 0.8 },
 });
+}

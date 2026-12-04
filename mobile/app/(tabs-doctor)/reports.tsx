@@ -9,7 +9,7 @@ import { FadeSlide, Stagger } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { StatusBadge } from '../../src/ui/StatusBadge';
 import { TextField } from '../../src/ui/TextField';
-import { colors, layout, spacing, typography } from '../../src/ui/theme';
+import { layout, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 interface MedicalReport {
   report_id: string;
@@ -45,6 +45,7 @@ const EMPTY_FORM: ReportForm = {
 export default function DoctorReportsScreen() {
   const router = useRouter();
   const { testMode, theme, fakeReports, addFakeReport } = useSettings();
+  const styles = makeStyles(theme);
   const [reports, setReports] = useState<MedicalReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [formVisible, setFormVisible] = useState(false);
@@ -122,7 +123,7 @@ export default function DoctorReportsScreen() {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
 
   return (
     <Screen padded={false}>
@@ -139,7 +140,7 @@ export default function DoctorReportsScreen() {
       {visibleReports.length === 0 ? (
         <FadeSlide delay={80}>
         <View style={styles.emptyWrap}>
-          <Ionicons name="document-text-outline" size={40} color={colors.inkSubtle} />
+          <Ionicons name="document-text-outline" size={40} color={theme.inkSubtle} />
           <Text style={styles.emptyText}>No reports yet.</Text>
         </View>
         </FadeSlide>
@@ -186,19 +187,20 @@ export default function DoctorReportsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink, marginBottom: spacing.lg },
+  title: { ...typography.title, color: theme.ink, marginBottom: spacing.lg },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.lg },
   titleGroup: { flex: 1, gap: spacing.xs },
   addButton: { minWidth: 132 },
-  emptyText: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: spacing.md },
+  emptyText: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: spacing.md },
   emptyWrap: { alignItems: 'center', gap: spacing.md, marginTop: 48 },
   card: { marginBottom: spacing.md },
-  reportId: { ...typography.caption, color: colors.inkSubtle, fontWeight: '600' },
-  diagnosis: { ...typography.heading, color: colors.ink, marginTop: spacing.xs },
-  date: { ...typography.caption, color: colors.inkMuted, marginTop: spacing.xs },
-  symptoms: { ...typography.caption, color: colors.inkMuted, marginTop: spacing.xs },
+  reportId: { ...typography.caption, color: theme.inkSubtle, fontWeight: '600' },
+  diagnosis: { ...typography.heading, color: theme.ink, marginTop: spacing.xs },
+  date: { ...typography.caption, color: theme.inkMuted, marginTop: spacing.xs },
+  symptoms: { ...typography.caption, color: theme.inkMuted, marginTop: spacing.xs },
   pressed: { opacity: 0.78, transform: [{ scale: 0.99 }] },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15, 42, 67, 0.46)' },
   modalCard: { maxHeight: '92%', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
@@ -208,3 +210,4 @@ const styles = StyleSheet.create({
   field: { marginBottom: spacing.md },
   formError: { ...typography.caption, marginBottom: spacing.md },
 });
+}

@@ -8,7 +8,7 @@ import { Card } from '../../src/ui/Card';
 import { FadeSlide, Stagger } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { StatusBadge } from '../../src/ui/StatusBadge';
-import { colors, layout, spacing, typography } from '../../src/ui/theme';
+import { layout, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 interface QueueEntry {
   queue_id: string;
@@ -28,7 +28,8 @@ interface QueueEntry {
 
 export default function DoctorQueueScreen() {
   const router = useRouter();
-  const { testMode, fakeQueue, updateFakeQueueStatus } = useSettings();
+  const { theme, testMode, fakeQueue, updateFakeQueueStatus } = useSettings();
+  const styles = makeStyles(theme);
   const [entries, setEntries] = useState<QueueEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [doctorId, setDoctorId] = useState<string | null>(null);
@@ -125,7 +126,7 @@ export default function DoctorQueueScreen() {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
 
   const visibleEntries = testMode ? fakeQueue as QueueEntry[] : entries;
   const waiting = visibleEntries.filter((e) => e.status === 'waiting');
@@ -211,24 +212,26 @@ function severityColor(level: string): string {
     orange: '#F97316',
     yellow: '#CA8A04',
     green: '#16A34A',
-  }[level] ?? colors.inkMuted;
+  }[level] ?? '#5C6B78';
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.xl },
-  title: { ...typography.title, color: colors.ink },
+  title: { ...typography.title, color: theme.ink },
   titleGroup: { gap: spacing.xs },
   callNextBtn: { width: '100%', marginBottom: spacing.xl },
   section: { marginBottom: spacing.xxl },
-  sectionTitle: { ...typography.heading, color: colors.inkMuted, marginBottom: spacing.md },
+  sectionTitle: { ...typography.heading, color: theme.inkMuted, marginBottom: spacing.md },
   card: { marginBottom: spacing.sm },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  patientName: { ...typography.heading, color: colors.ink },
-  detail: { ...typography.body, color: colors.inkMuted, marginBottom: 2 },
+  patientName: { ...typography.heading, color: theme.ink },
+  detail: { ...typography.body, color: theme.inkMuted, marginBottom: 2 },
   urgencyText: { ...typography.caption, fontWeight: '800', letterSpacing: 0.4 },
   actionRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   actionBtn: { flex: 1 },
   completeBtn: { flex: 1 },
-  emptyText: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: spacing.sm },
+  emptyText: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: spacing.sm },
 });
+}

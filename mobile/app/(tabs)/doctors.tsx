@@ -12,7 +12,7 @@ import { FadeSlide, Stagger } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { StatusBadge } from '../../src/ui/StatusBadge';
 import { TextField } from '../../src/ui/TextField';
-import { colors, layout, radii, spacing, typography } from '../../src/ui/theme';
+import { layout, radii, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 import { takePendingVisit, type PendingVisit } from '../../src/services/visitHandoff';
 
 interface BackendDoctor {
@@ -71,6 +71,7 @@ function formatDate(date: string) {
 export default function DoctorsScreen() {
   const router = useRouter();
   const { testMode, addFakeAppointment, theme } = useSettings();
+  const styles = makeStyles(theme);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState(true);
   const [bookingDoctor, setBookingDoctor] = useState<string | null>(null);
@@ -226,7 +227,7 @@ export default function DoctorsScreen() {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
 
   return (
     <Screen padded={false}>
@@ -352,27 +353,28 @@ export default function DoctorsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   container: { padding: layout.horizontalPadding, paddingBottom: 40 },
   card: { marginBottom: spacing.md },
   cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
-  avatar: { width: 48, height: 48, borderRadius: radii.pill, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
-  avatarText: { fontSize: 16, fontWeight: '700', color: colors.primary },
-  name: { ...typography.heading, color: colors.ink },
-  specialty: { ...typography.body, color: colors.primary },
-  dept: { ...typography.caption, color: colors.inkMuted, marginTop: 2 },
-  hospital: { ...typography.caption, color: colors.inkMuted, marginTop: spacing.xs },
+  avatar: { width: 48, height: 48, borderRadius: radii.pill, backgroundColor: theme.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+  avatarText: { fontSize: 16, fontWeight: '700', color: theme.primary },
+  name: { ...typography.heading, color: theme.ink },
+  specialty: { ...typography.body, color: theme.primary },
+  dept: { ...typography.caption, color: theme.inkMuted, marginTop: 2 },
+  hospital: { ...typography.caption, color: theme.inkMuted, marginTop: spacing.xs },
   meta: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.md, alignItems: 'center' },
-  metaText: { ...typography.caption, color: colors.inkMuted },
+  metaText: { ...typography.caption, color: theme.inkMuted },
   bookBtn: { width: '100%', marginTop: spacing.md },
   suggestCard: { marginBottom: spacing.lg },
-  suggestTitle: { ...typography.heading, color: colors.ink },
-  suggestSubtitle: { ...typography.caption, color: colors.inkMuted, marginBottom: spacing.sm },
-  suggestRow: { paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
-  suggestDoctor: { ...typography.body, color: colors.ink, fontWeight: '700' },
-  suggestMeta: { ...typography.caption, color: colors.primary, marginTop: 2 },
-  suggestReason: { ...typography.caption, color: colors.inkMuted, marginTop: 2 },
-  empty: { textAlign: 'center', color: colors.inkSubtle, marginTop: 40, fontSize: 16 },
+  suggestTitle: { ...typography.heading, color: theme.ink },
+  suggestSubtitle: { ...typography.caption, color: theme.inkMuted, marginBottom: spacing.sm },
+  suggestRow: { paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: theme.border },
+  suggestDoctor: { ...typography.body, color: theme.ink, fontWeight: '700' },
+  suggestMeta: { ...typography.caption, color: theme.primary, marginTop: 2 },
+  suggestReason: { ...typography.caption, color: theme.inkMuted, marginTop: 2 },
+  empty: { textAlign: 'center', color: theme.inkSubtle, marginTop: 40, fontSize: 16 },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15, 42, 67, 0.46)' },
   modalCard: { maxHeight: '92%', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   modalContent: { padding: spacing.xl, paddingBottom: 36, gap: spacing.md },
@@ -397,3 +399,4 @@ const styles = StyleSheet.create({
   presetAction: { ...typography.caption, fontWeight: '700' },
   pressed: { opacity: 0.62, transform: [{ scale: 0.97 }] },
 });
+}

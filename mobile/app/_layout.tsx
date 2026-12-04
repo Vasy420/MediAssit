@@ -8,6 +8,7 @@ import { SettingsProvider } from '../src/contexts/SettingsContext';
 import { useSettings } from '../src/contexts/SettingsContext';
 import { DesktopFrame } from '../src/ui/DesktopFrame';
 import { appleStackScreenOptions, AppleBackButton } from '../src/ui/navigation';
+import { ThemeChrome } from '../src/ui/ThemeChrome';
 import { isDarkTheme } from '../src/ui/theme';
 
 export default function RootLayout() {
@@ -42,6 +43,7 @@ function RootStack() {
 
   return (
     <DesktopFrame background={theme.background} canvas={theme.surfaceMuted}>
+      <ThemeChrome />
       <StatusBar style={isDarkTheme(themeName) ? 'light' : 'dark'} backgroundColor={theme.background} />
       <Stack screenOptions={{ ...stack, headerShown: false }}>
         <Stack.Screen name="(auth)" />
@@ -109,6 +111,62 @@ function RootStack() {
             ...stack,
             title: 'Notifications',
             headerLeft: () => <AppleBackButton />,
+          }}
+        />
+        <Stack.Screen
+          name="timeline"
+          options={{
+            ...stack,
+            title: 'Health timeline',
+            headerLeft: () => <AppleBackButton />,
+          }}
+        />
+        <Stack.Screen
+          name="family"
+          options={{
+            ...stack,
+            title: 'Family & guardians',
+            headerLeft: () => <AppleBackButton />,
+          }}
+        />
+        <Stack.Screen
+          name="prescriptions/index"
+          options={{
+            ...stack,
+            title: 'Prescriptions',
+            headerLeft: () => <AppleBackButton />,
+          }}
+        />
+        <Stack.Screen
+          name="prescriptions/[id]"
+          options={{
+            ...stack,
+            title: 'Prescription',
+            headerLeft: () => <AppleBackButton label="Prescriptions" />,
+          }}
+        />
+        <Stack.Screen
+          name="prescriptions/new"
+          options={{
+            ...stack,
+            title: 'New prescription',
+            headerLeft: () => <AppleBackButton />,
+          }}
+        />
+        <Stack.Screen
+          name="reports/scan"
+          options={{
+            ...stack,
+            title: 'Scan a report',
+            headerLeft: () => <AppleBackButton />,
+          }}
+        />
+        <Stack.Screen
+          name="reports/scan/[id]"
+          options={{
+            ...stack,
+            title: 'Scan',
+            headerLeft: () => <AppleBackButton label="Scans" />,
           }}
         />
         <Stack.Screen

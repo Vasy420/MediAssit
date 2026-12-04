@@ -10,7 +10,7 @@ import { FadeSlide, Stagger } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { StatusBadge } from '../../src/ui/StatusBadge';
 import { TextField } from '../../src/ui/TextField';
-import { colors, layout, spacing, typography } from '../../src/ui/theme';
+import { layout, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 interface PatientSummary {
   patient: {
@@ -48,7 +48,8 @@ const FAKE_PATIENT_HISTORY: PatientHistoryItem[] = [
 
 export default function PatientsScreen() {
   const router = useRouter();
-  const { testMode } = useSettings();
+  const { theme, testMode } = useSettings();
+  const styles = makeStyles(theme);
   const [patientId, setPatientId] = useState('');
   const [patient, setPatient] = useState<PatientSummary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -129,7 +130,7 @@ export default function PatientsScreen() {
       </View>
       {testMode && <Text style={styles.testHint}>Test mode: search `FAKE-P001` to view demo patient data.</Text>}
 
-      {loading && <ActivityIndicator size="small" color={colors.primary} style={{ marginTop: spacing.xl }} />}
+      {loading && <ActivityIndicator size="small" color={theme.primary} style={{ marginTop: spacing.xl }} />}
 
       {searched && !loading && !patient && (
         <Text style={styles.emptyText}>Patient not found.</Text>
@@ -216,25 +217,27 @@ export default function PatientsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink, marginBottom: spacing.lg },
-  sectionTitle: { ...typography.heading, color: colors.ink, marginBottom: spacing.md },
-  lookupTitle: { ...typography.heading, color: colors.ink, marginTop: spacing.xxl, marginBottom: spacing.md },
+  title: { ...typography.title, color: theme.ink, marginBottom: spacing.lg },
+  sectionTitle: { ...typography.heading, color: theme.ink, marginBottom: spacing.md },
+  lookupTitle: { ...typography.heading, color: theme.ink, marginTop: spacing.xxl, marginBottom: spacing.md },
   searchRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.lg, alignItems: 'flex-end' },
   searchInput: { flex: 1 },
   searchBtn: { minWidth: 118 },
-  testHint: { ...typography.caption, color: colors.warning, marginBottom: spacing.md },
-  emptyText: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: spacing.xl },
+  testHint: { ...typography.caption, color: theme.warning, marginBottom: spacing.md },
+  emptyText: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: spacing.xl },
   resultCard: { padding: spacing.lg },
-  historyCard: { backgroundColor: colors.surface, borderRadius: 16, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md },
+  historyCard: { backgroundColor: theme.surface, borderRadius: 16, padding: spacing.lg, borderWidth: 1, borderColor: theme.border, marginBottom: spacing.md },
   historyHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  historyName: { ...typography.heading, color: colors.ink },
-  historyCount: { ...typography.caption, color: colors.primary, fontWeight: '700' },
-  historyMeta: { ...typography.caption, color: colors.inkMuted, marginTop: spacing.xs },
-  historyStatus: { ...typography.caption, color: colors.primary, marginTop: spacing.sm, textTransform: 'capitalize' },
-  field: { ...typography.body, color: colors.inkMuted, marginBottom: spacing.xs },
-  reportItem: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md, marginTop: spacing.sm },
-  reportDate: { ...typography.caption, color: colors.inkSubtle },
+  historyName: { ...typography.heading, color: theme.ink },
+  historyCount: { ...typography.caption, color: theme.primary, fontWeight: '700' },
+  historyMeta: { ...typography.caption, color: theme.inkMuted, marginTop: spacing.xs },
+  historyStatus: { ...typography.caption, color: theme.primary, marginTop: spacing.sm, textTransform: 'capitalize' },
+  field: { ...typography.body, color: theme.inkMuted, marginBottom: spacing.xs },
+  reportItem: { borderTopWidth: 1, borderTopColor: theme.border, paddingTop: spacing.md, marginTop: spacing.sm },
+  reportDate: { ...typography.caption, color: theme.inkSubtle },
   pressed: { opacity: 0.78 },
 });
+}

@@ -62,17 +62,19 @@ export default function HomeScreen() {
 
       <View style={styles.statsRow}>
         {[
-          { key: 'up', icon: 'calendar' as const, tint: theme.primarySoft, color: theme.primary, value: stats.upcoming_appts, label: 'Upcoming' },
-          { key: 'q', icon: 'time' as const, tint: theme.warningSoft, color: theme.warning, value: stats.queue_position ?? '—', label: 'Queue Pos.' },
+          { key: 'up', icon: 'calendar' as const, tint: theme.primarySoft, color: theme.primaryDark, value: stats.upcoming_appts, label: 'Upcoming' },
+          { key: 'q', icon: 'time' as const, tint: theme.warningSoft, color: theme.warning, value: stats.queue_position ?? '—', label: 'In queue' },
           { key: 'r', icon: 'document-text' as const, tint: theme.accentSoft, color: theme.accent, value: stats.report_count, label: 'Reports' },
         ].map((item, index) => (
           <FadeSlide key={item.key} delay={90 + index * 80} from={18} style={styles.statCard}>
             <Card>
-              <View style={[styles.statIcon, { backgroundColor: item.tint }]}><Ionicons name={item.icon} size={16} color={item.color} /></View>
-              <PopOnChange value={item.value}>
-                <Text style={[styles.statNumber, { color: theme.ink }]}>{item.value}</Text>
-              </PopOnChange>
-              <Text style={[styles.statLabel, { color: theme.inkMuted }]}>{item.label}</Text>
+              <View style={styles.statBody}>
+                <View style={[styles.statIcon, { backgroundColor: item.tint }]}><Ionicons name={item.icon} size={18} color={item.color} /></View>
+                <PopOnChange value={item.value}>
+                  <Text style={[styles.statNumber, { color: theme.ink }]} numberOfLines={1}>{item.value}</Text>
+                </PopOnChange>
+                <Text style={[styles.statLabel, { color: theme.inkMuted }]} numberOfLines={1}>{item.label}</Text>
+              </View>
             </Card>
           </FadeSlide>
         ))}
@@ -97,10 +99,11 @@ const styles = StyleSheet.create({
   greeting: { marginBottom: spacing.xl, marginTop: spacing.sm },
   greetingText: { ...typography.display, fontSize: 26, lineHeight: 32 },
   dateText: { ...typography.body, marginTop: spacing.xs, marginBottom: spacing.sm },
-  statsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xxxl },
-  statCard: { flex: 1, alignItems: 'flex-start' },
-  statIcon: { width: 30, height: 30, borderRadius: radii.sm, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
-  statNumber: { fontSize: 26, fontWeight: '800' },
-  statLabel: { ...typography.caption, marginTop: 2 },
+  statsRow: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.md, marginBottom: spacing.xxxl },
+  statCard: { flex: 1 },
+  statBody: { minHeight: 96, alignItems: 'center', justifyContent: 'center' },
+  statIcon: { width: 36, height: 36, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  statNumber: { fontSize: 22, lineHeight: 26, fontWeight: '700', textAlign: 'center' },
+  statLabel: { ...typography.caption, marginTop: 2, textAlign: 'center' },
   sectionTitle: { ...typography.heading, marginBottom: spacing.sm },
 });

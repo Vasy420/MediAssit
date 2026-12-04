@@ -12,7 +12,7 @@ import { FadeSlide, Stagger } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { ServerStatus } from '../../src/ui/ServerStatus';
 import { StatusBadge } from '../../src/ui/StatusBadge';
-import { colors, layout, spacing, typography } from '../../src/ui/theme';
+import { layout, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 interface DashboardData {
   doctor_id: string;
@@ -41,6 +41,7 @@ interface DashboardData {
 export default function DoctorDashboardScreen() {
   const { user } = useAuth();
   const { testMode, theme, fakeQueue } = useSettings();
+  const styles = makeStyles(theme);
   const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -186,33 +187,35 @@ function severityColor(level: string): string {
     orange: '#F97316',
     yellow: '#CA8A04',
     green: '#16A34A',
-  }[level] ?? colors.inkMuted;
+  }[level] ?? '#5C6B78';
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  greeting: { ...typography.title, color: colors.ink },
+  greeting: { ...typography.title, color: theme.ink },
   greetingRow: { marginBottom: spacing.xl, gap: spacing.sm },
   statsRow: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.xl },
   statCard: { flex: 1, padding: spacing.lg, alignItems: 'flex-start' },
   statIcon: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
-  statNum: { fontSize: 32, fontWeight: '800', color: colors.primary },
-  statLabel: { ...typography.caption, color: colors.inkMuted, marginTop: spacing.xs, textAlign: 'center' },
+  statNum: { fontSize: 32, fontWeight: '800', color: theme.primary },
+  statLabel: { ...typography.caption, color: theme.inkMuted, marginTop: spacing.xs, textAlign: 'center' },
   urgencyRow: { marginBottom: spacing.xl },
-  sectionTitle: { ...typography.heading, color: colors.ink, marginBottom: spacing.md },
+  sectionTitle: { ...typography.heading, color: theme.ink, marginBottom: spacing.md },
   urgencyBar: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
   urgencyItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   urgencyDot: { width: 10, height: 10, borderRadius: 5 },
-  urgencyText: { ...typography.caption, color: colors.inkMuted },
-  apptCard: { backgroundColor: colors.surface, borderRadius: 16, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md },
+  urgencyText: { ...typography.caption, color: theme.inkMuted },
+  apptCard: { backgroundColor: theme.surface, borderRadius: 16, padding: spacing.lg, borderWidth: 1, borderColor: theme.border, marginBottom: spacing.md },
   apptHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
-  apptPatient: { ...typography.heading, color: colors.ink },
-  apptTime: { ...typography.body, color: colors.inkMuted },
-  apptDate: { ...typography.body, color: colors.inkMuted },
-  apptStatus: { ...typography.body, color: colors.inkMuted },
-  apptQueue: { ...typography.caption, color: colors.primary, fontWeight: '600', marginTop: spacing.xs },
-  emptyText: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: spacing.xl },
+  apptPatient: { ...typography.heading, color: theme.ink },
+  apptTime: { ...typography.body, color: theme.inkMuted },
+  apptDate: { ...typography.body, color: theme.inkMuted },
+  apptStatus: { ...typography.body, color: theme.inkMuted },
+  apptQueue: { ...typography.caption, color: theme.primary, fontWeight: '600', marginTop: spacing.xs },
+  emptyText: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: spacing.xl },
   manageQueueBtn: { marginTop: spacing.md },
   emptyCard: { marginTop: spacing.md, gap: spacing.md },
   pressed: { opacity: 0.8, transform: [{ scale: 0.985 }] },
 });
+}

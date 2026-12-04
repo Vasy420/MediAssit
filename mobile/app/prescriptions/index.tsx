@@ -6,9 +6,12 @@ import { api } from '../../src/api/client';
 import type { Prescription } from '../../src/types';
 import { Card } from '../../src/ui/Card';
 import { Screen } from '../../src/ui/Screen';
-import { colors, layout, radii, spacing, typography } from '../../src/ui/theme';
+import { useSettings } from '../../src/contexts/SettingsContext';
+import { layout, radii, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 export default function PrescriptionListScreen() {
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const router = useRouter();
   const [items, setItems] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,7 +29,7 @@ export default function PrescriptionListScreen() {
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
 
   return (
     <Screen padded={false}>
@@ -41,7 +44,7 @@ export default function PrescriptionListScreen() {
             <Card style={styles.card}>
               <View style={styles.cardHeader}>
                 <View style={styles.iconWrap}>
-                  <Ionicons name="medkit" size={18} color={colors.primary} />
+                  <Ionicons name="medkit" size={18} color={theme.primary} />
                 </View>
                 <View style={styles.cardCopy}>
                   <Text style={styles.cardTitle}>
@@ -51,7 +54,7 @@ export default function PrescriptionListScreen() {
                     {item.doctor?.name ?? 'Doctor'} · {item.follow_up_date ? `Follow-up ${item.follow_up_date}` : (item.created_at ?? '').slice(0, 10)}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.inkSubtle} />
+                <Ionicons name="chevron-forward" size={18} color={theme.inkSubtle} />
               </View>
             </Card>
           </Pressable>
@@ -61,14 +64,16 @@ export default function PrescriptionListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   list: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink, marginBottom: spacing.lg },
-  empty: { ...typography.body, color: colors.inkSubtle, textAlign: 'center', marginTop: 60 },
+  title: { ...typography.title, color: theme.ink, marginBottom: spacing.lg },
+  empty: { ...typography.body, color: theme.inkSubtle, textAlign: 'center', marginTop: 60 },
   card: { marginBottom: spacing.sm },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  iconWrap: { width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  iconWrap: { width: 40, height: 40, borderRadius: radii.md, backgroundColor: theme.primarySoft, alignItems: 'center', justifyContent: 'center' },
   cardCopy: { flex: 1 },
-  cardTitle: { ...typography.heading, color: colors.ink },
-  cardSub: { ...typography.caption, color: colors.inkMuted, marginTop: 2 },
+  cardTitle: { ...typography.heading, color: theme.ink },
+  cardSub: { ...typography.caption, color: theme.inkMuted, marginTop: 2 },
 });
+}

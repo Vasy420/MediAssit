@@ -86,7 +86,7 @@ export const themePresets = {
       borderStrong: '#C9BFE3',
       ink: '#252041',
       inkMuted: '#67607F',
-      inkSubtle: '#8A84A0',
+      inkSubtle: '#5C5674',
     }),
   },
   sunrise: {
@@ -107,7 +107,7 @@ export const themePresets = {
       borderStrong: '#E3B8A4',
       ink: '#3A221C',
       inkMuted: '#7A5348',
-      inkSubtle: '#A88478',
+      inkSubtle: '#6E4A40',
       success: '#2F7A4A',
       warning: '#B86A12',
     }),
@@ -130,7 +130,7 @@ export const themePresets = {
       borderStrong: '#D2BE96',
       ink: '#2C2418',
       inkMuted: '#6B5B3F',
-      inkSubtle: '#978564',
+      inkSubtle: '#6A5838',
     }),
   },
   midnight: {

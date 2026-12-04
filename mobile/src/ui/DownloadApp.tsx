@@ -3,7 +3,7 @@ import { Button } from './Button';
 import type { ThemeColors } from './theme';
 
 export const ANDROID_APK_URL =
-  'https://github.com/Vasy420/MediAssit/releases/download/v1.0.0-android/MedAssist.apk';
+  'https://github.com/Vasy420/MediAssit/releases/latest/download/MedAssist.apk';
 
 function runningInsideInstalledApp(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;

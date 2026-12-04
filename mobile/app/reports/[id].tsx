@@ -5,11 +5,15 @@ import { api } from '../../src/api/client';
 import type { MedicalReport } from '../../src/types';
 import { Card } from '../../src/ui/Card';
 import { Screen } from '../../src/ui/Screen';
-import { colors, layout, spacing, typography } from '../../src/ui/theme';
+import { useSettings } from '../../src/contexts/SettingsContext';
+import { speak } from '../../src/services/voice';
+import { layout, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 export default function ReportDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [report, setReport] = useState<MedicalReport | null>(null);
+  const { theme, readAloud } = useSettings();
+  const styles = makeStyles(theme);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,7 +30,21 @@ export default function ReportDetailScreen() {
     if (id) loadReport();
   }, [id]);
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  useEffect(() => {
+    if (report && readAloud) {
+      const fields = [
+        report.symptoms ? 'Symptoms: ' + (Array.isArray(report.symptoms) ? report.symptoms.join(', ') : report.symptoms) : '',
+        report.clinical_observations ? 'Observations: ' + report.clinical_observations : '',
+        report.doctor_diagnosis ? 'Diagnosis: ' + report.doctor_diagnosis : '',
+        report.treatment ? 'Treatment: ' + report.treatment : '',
+        report.prescription ? 'Prescription: ' + report.prescription : '',
+        report.follow_up ? 'Follow-up: ' + report.follow_up : '',
+      ].filter(Boolean).join('. ');
+      if (fields) speak('Medical report. ' + fields);
+    }
+  }, [report, readAloud]);
+
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
   if (!report) return <Screen><Text style={styles.error}>Report not found.</Text></Screen>;
 
   return (
@@ -47,6 +65,8 @@ export default function ReportDetailScreen() {
 }
 
 function Field({ label, value }: { label: string; value?: string }) {
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   if (!value) return null;
   return (
     <Card style={styles.field}>
@@ -56,12 +76,14 @@ function Field({ label, value }: { label: string; value?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   container: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink, marginBottom: spacing.xs },
-  date: { ...typography.caption, color: colors.inkMuted, marginBottom: spacing.xl },
-  error: { textAlign: 'center', color: colors.inkSubtle, marginTop: 60, fontSize: 16 },
+  title: { ...typography.title, color: theme.ink, marginBottom: spacing.xs },
+  date: { ...typography.caption, color: theme.inkMuted, marginBottom: spacing.xl },
+  error: { textAlign: 'center', color: theme.inkSubtle, marginTop: 60, fontSize: 16 },
   field: { marginBottom: spacing.md },
-  fieldLabel: { ...typography.caption, color: colors.inkMuted, marginBottom: spacing.xs, textTransform: 'uppercase' },
-  fieldValue: { ...typography.body, color: colors.ink },
+  fieldLabel: { ...typography.caption, color: theme.inkMuted, marginBottom: spacing.xs, textTransform: 'uppercase' },
+  fieldValue: { ...typography.body, color: theme.ink },
 });
+}

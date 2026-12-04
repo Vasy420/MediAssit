@@ -11,17 +11,18 @@ import { Card } from '../../src/ui/Card';
 import { FadeSlide, Stagger } from '../../src/ui/motion';
 import { Screen } from '../../src/ui/Screen';
 import { StatusBadge } from '../../src/ui/StatusBadge';
-import { colors, layout, radii, spacing, typography } from '../../src/ui/theme';
+import { layout, radii, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 const STATUS_TONES = { pending: 'warning', scheduled: 'primary', confirmed: 'success', in_queue: 'primary', in_consultation: 'warning', cancelled: 'danger', completed: 'neutral', no_show: 'danger' } as const;
 
 function urgencyColor(level?: string): string {
-  return ({ red: '#DC2626', orange: '#F97316', yellow: '#CA8A04', green: '#16A34A' } as Record<string, string>)[level ?? ''] ?? colors.inkMuted;
+  return ({ red: '#DC2626', orange: '#F97316', yellow: '#CA8A04', green: '#16A34A' } as Record<string, string>)[level ?? ''] ?? '#5C6B78';
 }
 
 export default function AppointmentsScreen() {
   const router = useRouter();
   const { testMode, theme, fakeAppointments, removeFakeAppointment } = useSettings();
+  const styles = makeStyles(theme);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -158,7 +159,8 @@ export default function AppointmentsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   container: { padding: layout.horizontalPadding, paddingBottom: 40 },
   card: { marginBottom: spacing.md },
   cardTop: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
@@ -176,3 +178,4 @@ const styles = StyleSheet.create({
   emptyView: { alignItems: 'center', marginTop: 60, gap: spacing.md },
   emptyText: { ...typography.body },
 });
+}

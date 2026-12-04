@@ -5,9 +5,12 @@ import { api } from '../../../src/api/client';
 import type { ScannedReport } from '../../../src/types';
 import { Card } from '../../../src/ui/Card';
 import { Screen } from '../../../src/ui/Screen';
-import { colors, layout, spacing, typography } from '../../../src/ui/theme';
+import { useSettings } from '../../../src/contexts/SettingsContext';
+import { layout, spacing, typography, type ThemeColors } from '../../../src/ui/theme';
 
 export default function ScanDetailScreen() {
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const { id } = useLocalSearchParams<{ id: string }>();
   const [scan, setScan] = useState<ScannedReport | null>(null);
   const [loading, setLoading] = useState(true);
@@ -20,7 +23,7 @@ export default function ScanDetailScreen() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 60 }} />;
+  if (loading) return <ActivityIndicator size="large" color={theme.primary} style={{ marginTop: 60 }} />;
   if (!scan) return <Screen><Text style={styles.error}>Scan not found.</Text></Screen>;
 
   return (
@@ -45,13 +48,15 @@ export default function ScanDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink },
-  meta: { ...typography.caption, color: colors.inkSubtle, marginTop: spacing.xs, marginBottom: spacing.lg },
+  title: { ...typography.title, color: theme.ink },
+  meta: { ...typography.caption, color: theme.inkSubtle, marginTop: spacing.xs, marginBottom: spacing.lg },
   card: { marginBottom: spacing.md },
-  sectionTitle: { ...typography.heading, color: colors.ink, marginBottom: spacing.sm },
-  summary: { ...typography.body, color: colors.ink, lineHeight: 22 },
-  raw: { ...typography.caption, color: colors.inkMuted, lineHeight: 18 },
-  error: { textAlign: 'center', color: colors.inkSubtle, marginTop: 60, fontSize: 16 },
+  sectionTitle: { ...typography.heading, color: theme.ink, marginBottom: spacing.sm },
+  summary: { ...typography.body, color: theme.ink, lineHeight: 22 },
+  raw: { ...typography.caption, color: theme.inkMuted, lineHeight: 18 },
+  error: { textAlign: 'center', color: theme.inkSubtle, marginTop: 60, fontSize: 16 },
 });
+}

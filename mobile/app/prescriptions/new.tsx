@@ -6,7 +6,8 @@ import { api } from '../../src/api/client';
 import { Button } from '../../src/ui/Button';
 import { Card } from '../../src/ui/Card';
 import { Screen } from '../../src/ui/Screen';
-import { colors, layout, radii, spacing, typography } from '../../src/ui/theme';
+import { useSettings } from '../../src/contexts/SettingsContext';
+import { layout, radii, spacing, typography, type ThemeColors } from '../../src/ui/theme';
 
 interface MedRow {
   name: string;
@@ -16,6 +17,8 @@ interface MedRow {
 }
 
 export default function NewPrescriptionScreen() {
+  const { theme } = useSettings();
+  const styles = makeStyles(theme);
   const { appointmentId, patientId } = useLocalSearchParams<{ appointmentId: string; patientId: string }>();
   const router = useRouter();
   const [medications, setMedications] = useState<MedRow[]>([{ name: '', dosage: '', frequency: '', duration: '' }]);
@@ -66,7 +69,7 @@ export default function NewPrescriptionScreen() {
           <View style={styles.cardHeader}>
             <Text style={styles.sectionTitle}>Medications</Text>
             <Pressable onPress={addMed} accessibilityRole="button" style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}>
-              <Ionicons name="add" size={16} color={colors.onPrimary} />
+              <Ionicons name="add" size={16} color={theme.onPrimary} />
               <Text style={styles.addBtnText}>Add</Text>
             </Pressable>
           </View>
@@ -76,13 +79,13 @@ export default function NewPrescriptionScreen() {
                 <TextInput
                   style={[styles.input, styles.medNameInput]}
                   placeholder="Medication name"
-                  placeholderTextColor={colors.inkSubtle}
+                  placeholderTextColor={theme.inkSubtle}
                   value={med.name}
                   onChangeText={(v) => updateMed(i, 'name', v)}
                 />
                 {medications.length > 1 && (
                   <Pressable onPress={() => removeMed(i)} accessibilityRole="button" style={styles.removeBtn}>
-                    <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                    <Ionicons name="trash-outline" size={16} color={theme.danger} />
                   </Pressable>
                 )}
               </View>
@@ -90,14 +93,14 @@ export default function NewPrescriptionScreen() {
                 <TextInput
                   style={[styles.input, styles.fieldHalf]}
                   placeholder="Dosage (e.g. 500mg)"
-                  placeholderTextColor={colors.inkSubtle}
+                  placeholderTextColor={theme.inkSubtle}
                   value={med.dosage}
                   onChangeText={(v) => updateMed(i, 'dosage', v)}
                 />
                 <TextInput
                   style={[styles.input, styles.fieldHalf]}
                   placeholder="Frequency (e.g. 2x daily)"
-                  placeholderTextColor={colors.inkSubtle}
+                  placeholderTextColor={theme.inkSubtle}
                   value={med.frequency}
                   onChangeText={(v) => updateMed(i, 'frequency', v)}
                 />
@@ -105,7 +108,7 @@ export default function NewPrescriptionScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Duration (e.g. 7 days)"
-                placeholderTextColor={colors.inkSubtle}
+                placeholderTextColor={theme.inkSubtle}
                 value={med.duration}
                 onChangeText={(v) => updateMed(i, 'duration', v)}
               />
@@ -118,7 +121,7 @@ export default function NewPrescriptionScreen() {
           <TextInput
             style={[styles.input, styles.multiline]}
             placeholder="Diet, rest, precautions..."
-            placeholderTextColor={colors.inkSubtle}
+            placeholderTextColor={theme.inkSubtle}
             value={instructions}
             onChangeText={setInstructions}
             multiline
@@ -130,7 +133,7 @@ export default function NewPrescriptionScreen() {
           <TextInput
             style={styles.input}
             placeholder="Follow-up date (YYYY-MM-DD)"
-            placeholderTextColor={colors.inkSubtle}
+            placeholderTextColor={theme.inkSubtle}
             value={followUpDate}
             onChangeText={setFollowUpDate}
             autoCapitalize="none"
@@ -138,7 +141,7 @@ export default function NewPrescriptionScreen() {
           <TextInput
             style={[styles.input, styles.multiline, { marginTop: spacing.sm }]}
             placeholder="Follow-up notes"
-            placeholderTextColor={colors.inkSubtle}
+            placeholderTextColor={theme.inkSubtle}
             value={followUpNotes}
             onChangeText={setFollowUpNotes}
             multiline
@@ -151,22 +154,24 @@ export default function NewPrescriptionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function makeStyles(theme: ThemeColors) {
+  return StyleSheet.create({
   content: { padding: layout.horizontalPadding, paddingBottom: 40 },
-  title: { ...typography.title, color: colors.ink, marginBottom: spacing.lg },
+  title: { ...typography.title, color: theme.ink, marginBottom: spacing.lg },
   card: { marginBottom: spacing.md },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-  sectionTitle: { ...typography.heading, color: colors.ink },
-  addBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.primary, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  addBtnText: { ...typography.label, color: colors.onPrimary, fontSize: 13 },
-  medBlock: { marginBottom: spacing.lg, borderBottomWidth: 1, borderColor: colors.surfaceMuted, paddingBottom: spacing.md },
+  sectionTitle: { ...typography.heading, color: theme.ink },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: theme.primary, borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  addBtnText: { ...typography.label, color: theme.onPrimary, fontSize: 13 },
+  medBlock: { marginBottom: spacing.lg, borderBottomWidth: 1, borderColor: theme.surfaceMuted, paddingBottom: spacing.md },
   medRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   medNameInput: { flex: 1 },
   medFields: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   fieldHalf: { flex: 1 },
   removeBtn: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
-  input: { backgroundColor: colors.surfaceMuted, borderRadius: radii.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, color: colors.ink, marginTop: spacing.sm },
+  input: { backgroundColor: theme.surfaceMuted, borderRadius: radii.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, color: theme.ink, marginTop: spacing.sm },
   multiline: { minHeight: 80, textAlignVertical: 'top' },
   saveBtn: { marginTop: spacing.sm },
   pressed: { opacity: 0.8 },
 });
+}
